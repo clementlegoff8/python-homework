@@ -21,7 +21,6 @@ HERE = Path(__file__).parent
 ARROW = HERE / "media" / "arrow.png"
 OBSTACLE = HERE / "media" / "obstacle.png"
 SKY = HERE / "media" / "sky.png"  # le décor (étape 9)
-SKY2 = HERE / "media" / "sky2.png"
 
 SPEED = 100  # pixels par seconde (étape 2)
 TURN_SPEED = 180  # degrés par seconde, tant qu'une flèche est enfoncée (étape 5)
@@ -48,7 +47,10 @@ class Boid(arcade.Sprite):
         super().__init__(ARROW, center_x=x, center_y=y, angle=angle)
         self.speed = speed
         self.turning = turning
-        self.others = others
+        if others == None:
+            self.others = []
+        else:
+            self.others = others
 
     def update(self, delta_time=1 / 60, *args, **kwargs):
         """Appelée par arcade (via la SpriteList) à chaque mise à jour."""
@@ -59,13 +61,12 @@ class Boid(arcade.Sprite):
         self.center_y = self.center_y % HEIGHT
         self.angle += self.turning * TURN_SPEED * delta_time
         self.angle += random.uniform(-NOISE,NOISE)
-        if self.others != None:
-            self.center_x += self.separation(self.others)[0]
-            self.center_y += self.separation(self.others)[1]
-            if len(self.neighbours(self.others)) > 0:
-                self.alpha = 128
-            else:
-                self.alpha = 255
+        self.center_x += self.separation(self.others)[0]
+        self.center_y += self.separation(self.others)[1]
+        if len(self.neighbours(self.others)) > 0:
+            self.alpha = 128
+        else:
+            self.alpha = 255
 
     def neighbours(self, others, radius=RADIUS):
         """Les objets de `others` à moins de `radius` pixels, sauf soi-même."""
@@ -78,7 +79,7 @@ class Boid(arcade.Sprite):
     def separation(self, others, radius=RADIUS):
         """Le déplacement (dx, dy) qui écarte le boid de ses voisins."""
         dx,dy = 0,0
-        for other in self.neighbours(others):
+        for other in self.neighbours(others,radius):
             d = math.dist(self.position, other.position)
             dx += (self.center_x - other.center_x)*(1-d/radius)/2
             dy += (self.center_y - other.center_y)*(1-d/radius)/2
@@ -126,10 +127,11 @@ class MyWindow(arcade.Window):
         self.boids = arcade.SpriteList()
         self.others = arcade.SpriteList()
         self.sky = arcade.SpriteList()
-        self.sky.append(arcade.Sprite(SKY2, center_x = WIDTH/2, center_y = HEIGHT/2))
+        self.obstacles = obstacle_grid(GRID)
+        self.sky.append(arcade.Sprite(SKY, center_x = WIDTH/2, center_y = HEIGHT/2))
         self.boids.extend(random_boids(N_BOIDS,self.others))
         self.others.extend(self.boids)
-        self.others.extend(obstacle_grid(GRID))
+        self.others.extend(self.obstacles)
 
     def on_update(self, delta_time):
         self.boids.update(delta_time)
@@ -137,7 +139,7 @@ class MyWindow(arcade.Window):
     def on_draw(self):
         self.clear()
         self.sky.draw()
-        obstacle_grid(GRID).draw()
+        self.obstacles.draw()
         self.boids.draw()
 
     def on_key_press(self, symbol, modifiers):
