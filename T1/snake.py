@@ -25,7 +25,7 @@ UP, DOWN, LEFT, RIGHT = (0, -1), (0, +1), (-1, 0), (+1, 0)
 
 def in_scope(tile):
     """Vrai si la case `tile` = (x, y) est sur le plateau."""
-    return 0 <= tile[0] <= 29 and 0 <= tile[1] <= 29
+    return 0 <= tile[0] < X and 0 <= tile[1] < Y
 
 
 def next_head(snake, direction):
@@ -54,23 +54,25 @@ def move(snake, direction, fruit):
 
     Renvoie ce qui s'est passé : "ate", "moved", "self-bite" ou "out-of-board".
     """
-    snake.append(next_head(snake,direction))
-    if snake[-1] == fruit:
+    nexthead = next_head(snake,direction)
+    if nexthead == fruit:
+        snake.append(nexthead)
         return "ate"
-    elif not in_scope(snake[-1]):
+    elif not in_scope(nexthead):
         return "out-of-board"
-    elif snake[-1] in snake[:-1]:
+    elif nexthead in snake:
         return "self-bite"
     else:
+        snake.append(nexthead)
         snake.pop(0)
         return "moved"
 
 
 def random_fruit(snake):
     """Une case libre du plateau, tirée au hasard."""
-    x,y = randint(0,19), randint(0,19)
+    x,y = randint(0,X-1), randint(0,Y-1)
     while (x,y) in snake:
-        x,y = randint(0,19), randint(0,19)
+        x,y = randint(0,X-1), randint(0,Y-1)
     return (x,y)
 
 
@@ -78,11 +80,11 @@ def random_fruit(snake):
 
 def main():
     pg.init()
-    screen = pg.display.set_mode((600, 600))
+    screen = pg.display.set_mode((X*W, Y*H))
     clock = pg.time.Clock()
-    snake = [(10, 15), (11, 15), (12, 15)]
+    snake = [(1, 1), (2, 1), (3, 1)]
     direction = RIGHT
-    fruit = (randint(0,19), randint(0,19))
+    fruit = random_fruit(snake)
 
     running = True
 
@@ -95,6 +97,8 @@ def main():
                 running = False
             if event.type == pg.KEYDOWN:
                 direction = turn(direction,event.key)
+        if not running:
+            break
 
         # 2. l'état (rien pour l'instant)
         action = move(snake,direction,fruit)
@@ -105,17 +109,16 @@ def main():
 
         # 3. l'affichage : on prépare l'image en mémoire...
         screen.fill((255,255,255))
-        for i in range(15):
-            for j in range(15):
-                rect1 = pg.Rect(20+i*40,j*40,20,20)
-                rect2 = pg.Rect(i*40,20+j*40,20,20)
-                pg.draw.rect(screen, (200,200,200), rect1)
-                pg.draw.rect(screen, (200,200,200), rect2)
+        for x in range(X):
+            for y in range(Y):
+                if (x+y) % 2 == 1:
+                    rect = pg.Rect(x*W,y*H,W,H)
+                    pg.draw.rect(screen, (200,200,200), rect)
         for case in snake:
             i,j = case
-            rect = pg.Rect(20*i,20*j,20,20)
+            rect = pg.Rect(W*i,H*j,W,H)
             pg.draw.rect(screen, (0,128,0), rect)
-        rectfruit = pg.Rect(20*fruit[0],20*fruit[1],20,20)
+        rectfruit = pg.Rect(W*fruit[0],H*fruit[1],W,H)
         pg.draw.rect(screen, (255,0,0), rectfruit)
 
         # ... puis on l'envoie à l'écran, une seule fois par tour de boucle
