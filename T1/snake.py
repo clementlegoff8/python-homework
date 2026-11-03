@@ -84,6 +84,7 @@ def main():
     clock = pg.time.Clock()
     snake = [(1, 1), (2, 1), (3, 1)]
     direction = RIGHT
+    wanted = RIGHT
     fruit = random_fruit(snake)
 
     running = True
@@ -96,11 +97,12 @@ def main():
             if event.type == pg.QUIT or (event.type == pg.KEYDOWN and event.key == pg.K_q):
                 running = False
             if event.type == pg.KEYDOWN:
-                direction = turn(direction,event.key)
+                wanted = event.key
         if not running:
             break
 
         # 2. l'état (rien pour l'instant)
+        direction = turn(direction,wanted)
         action = move(snake,direction,fruit)
         if action == "ate":
             fruit = random_fruit(snake)
