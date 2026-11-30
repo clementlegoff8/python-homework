@@ -105,24 +105,22 @@ def step(state: State, moves: tuple[Direction, ...]) -> State:
     # Étape 1 : un seul serpent. Il avance d'une case (sa queue suit), ou grandit
     # s'il mange le fruit (un nouveau fruit tombe : place_fruit), ou meurt s'il sort
     # du plateau ou se mord (il garde alors son corps, avec alive=False).
-
-    snake_now = state.snakes[0]
-    if is_reverse(snake_now.direction,moves[0]):
-        direction = snake_now.direction
-    else:
-        direction = moves[0]
-    fruit = state.fruit
-    new_head = next_head(snake_now,direction)
-    if new_head == fruit:
-        new_snake = Snake(snake_now.body + (new_head,), direction)
-        fruit = place_fruit(state.seed, state.turn + 1, {tile for snake in state.snakes for tile in snake.body})
-    elif not in_scope(new_head) or new_head in snake_now.body:
-        new_snake = Snake(snake_now.body, direction, alive=False)
-    else:
-        new_snake = Snake(snake_now.body[1:] + (new_head,), direction)
-    
     # Étape 2 : le demi-tour est refusé. Étape 3 : deux serpents.
 
-
-
-    return State((new_snake,), fruit, state.seed, state.turn + 1)
+    directions = tuple(state.snakes[i].direction if is_reverse(state.snakes[i].direction,moves[i]) else moves[i] for i in range(2))
+    new_heads = tuple(next_head(state.snakes[i],directions[i]) for i in range(2))
+    fruit = state.fruit
+    if new_heads[0] == new_heads[1]:
+        new_snakes = tuple(Snake(state.snakes[i].body,directions[i],alive=False) for i in range(2))
+    else:
+        new_snakes = [None,None]
+        for i in range(2):
+            if new_heads[i] == fruit:
+                new_snakes[i] = Snake(state.snakes[i].body + (new_heads[i],), directions[i])
+                fruit = place_fruit(state.seed, state.turn + 1, {tile for snake in state.snakes for tile in snake.body})
+            elif not in_scope(new_heads[i]) or new_heads[i] in {tile for snake in state.snakes for tile in snake.body}:
+                new_snakes[i] = Snake(state.snakes[i].body, directions[i], alive=False)
+            else:
+                new_snakes[i] = Snake(state.snakes[i].body[1:] + (new_heads[i],), directions[i])
+    new_snakes = tuple(new_snakes[i] for i in range(2))
+    return State(new_snakes, fruit, state.seed, state.turn + 1)
