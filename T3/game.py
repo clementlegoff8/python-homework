@@ -107,14 +107,15 @@ def step(state: State, moves: tuple[Direction, ...]) -> State:
     # du plateau ou se mord (il garde alors son corps, avec alive=False).
     # Étape 2 : le demi-tour est refusé. Étape 3 : deux serpents.
 
-    directions = tuple(state.snakes[i].direction if is_reverse(state.snakes[i].direction,moves[i]) else moves[i] for i in range(2))
-    new_heads = tuple(next_head(state.snakes[i],directions[i]) for i in range(2))
+    N = len(state.snakes)
+    directions = tuple(state.snakes[i].direction if is_reverse(state.snakes[i].direction,moves[i]) else moves[i] for i in range(N))
+    new_heads = tuple(next_head(state.snakes[i],directions[i]) for i in range(N))
     fruit = state.fruit
-    if new_heads[0] == new_heads[1]:
-        new_snakes = tuple(Snake(state.snakes[i].body,directions[i],alive=False) for i in range(2))
+    if N == 2 and new_heads[0] == new_heads[1]:
+        new_snakes = tuple(Snake(state.snakes[i].body,directions[i],alive=False) for i in range(N))
     else:
         new_snakes = [None,None]
-        for i in range(2):
+        for i in range(N):
             if new_heads[i] == fruit:
                 new_snakes[i] = Snake(state.snakes[i].body + (new_heads[i],), directions[i])
                 fruit = place_fruit(state.seed, state.turn + 1, {tile for snake in state.snakes for tile in snake.body})
@@ -122,5 +123,5 @@ def step(state: State, moves: tuple[Direction, ...]) -> State:
                 new_snakes[i] = Snake(state.snakes[i].body, directions[i], alive=False)
             else:
                 new_snakes[i] = Snake(state.snakes[i].body[1:] + (new_heads[i],), directions[i])
-    new_snakes = tuple(new_snakes[i] for i in range(2))
+    new_snakes = tuple(new_snakes[i] for i in range(N))
     return State(new_snakes, fruit, state.seed, state.turn + 1)

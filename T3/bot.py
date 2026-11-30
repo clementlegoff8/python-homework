@@ -16,7 +16,11 @@ def safe_moves(state: State, me: int) -> list[Direction]:
 
     Jamais de demi-tour dans la liste.
     """
-    raise NotImplementedError("étape 4")
+    safe = []
+    for move in DIRECTIONS:
+        if not is_reverse(move,state.snakes[me].direction) and step(state,(move,state.snakes[1-me].direction)).snakes[me].alive:
+            safe.append(move)
+    return safe
 
 
 def sure_moves(state: State, me: int) -> list[Direction]:
@@ -50,6 +54,9 @@ def first_step(state: State, start: Tile, goal: Tile) -> Direction | None:
 
 def move(state: State, me: int) -> Direction:
     # Pour l'instant : tout droit. Étape 4 : une direction de safe_moves.
+    safe = safe_moves(state,me)
+    if len(safe) == 0:
+        return state.snakes[me].direction
     # Étape 6 : vers le fruit, par le plus court chemin.
     # Étape 7 : les directions de sure_moves d'abord, celles de safe_moves à défaut.
-    return state.snakes[me].direction
+    return safe[0]
