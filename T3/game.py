@@ -105,8 +105,12 @@ def step(state: State, moves: tuple[Direction, ...]) -> State:
     # Étape 1 : un seul serpent. Il avance d'une case (sa queue suit), ou grandit
     # s'il mange le fruit (un nouveau fruit tombe : place_fruit), ou meurt s'il sort
     # du plateau ou se mord (il garde alors son corps, avec alive=False).
+
     snake_now = state.snakes[0]
-    direction = moves[0]
+    if is_reverse(snake_now.direction,moves[0]):
+        direction = snake_now.direction
+    else:
+        direction = moves[0]
     fruit = state.fruit
     new_head = next_head(snake_now,direction)
     if new_head == fruit:
@@ -116,5 +120,9 @@ def step(state: State, moves: tuple[Direction, ...]) -> State:
         new_snake = Snake(snake_now.body, direction, alive=False)
     else:
         new_snake = Snake(snake_now.body[1:] + (new_head,), direction)
+    
     # Étape 2 : le demi-tour est refusé. Étape 3 : deux serpents.
+
+
+
     return State((new_snake,), fruit, state.seed, state.turn + 1)
