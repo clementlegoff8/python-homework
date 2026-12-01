@@ -6,9 +6,9 @@ L'arène appelle move(state, me) à chaque tour ; `me` est l'indice de votre
 serpent dans state.snakes. Pas de pygame ici : l'arène joue sans fenêtre.
 """
 
-from collections import deque  # noqa: F401  (pour l'étape 5)
+from collections import deque
 
-from game import DIRECTIONS, Direction, State, Tile, in_scope, is_reverse, step  # noqa: F401
+from game import DIRECTIONS, Direction, State, Tile, in_scope, is_reverse, step
 
 
 def safe_moves(state: State, me: int) -> list[Direction]:
@@ -17,13 +17,16 @@ def safe_moves(state: State, me: int) -> list[Direction]:
     Jamais de demi-tour dans la liste.
     """
     safe = []
-    for move in DIRECTIONS:
+    for d in DIRECTIONS:
         if len(state.snakes) == 1:
-            moves = (move,)
+            moves = (d,)
         else:
-            moves = (move,state.snakes[1-me].direction)
-        if not is_reverse(move,state.snakes[me].direction) and step(state,moves).snakes[me].alive:
-            safe.append(move)
+            if me == 0:
+                moves = (d,state.snakes[1].direction)
+            else:
+                moves = (state.snakes[0].direction,d)
+        if not is_reverse(d,state.snakes[me].direction) and step(state,moves).snakes[me].alive:
+            safe.append(d)
     return safe
 
 
@@ -32,7 +35,23 @@ def sure_moves(state: State, me: int) -> list[Direction]:
 
     En solo, ce sont les mêmes que safe_moves.
     """
-    raise NotImplementedError("étape 7")
+    if len(state.snakes) == 1:
+        return safe_moves(state, me)
+    else:
+        sure = []
+        for d_me in safe_moves(state, me):
+            survie = True
+            for d in DIRECTIONS:
+                if me == 0:
+                    moves = (d_me,d)
+                else:
+                    moves = (d,d_me)
+                if not step(state,moves).snakes[me].alive:
+                    survie = False
+                    break
+            if survie:
+                sure.append(d_me)
+        return sure
 
 
 def neighbours(state: State, tile: Tile) -> list[tuple[Direction, Tile]]:
@@ -76,11 +95,16 @@ def first_step(state: State, start: Tile, goal: Tile) -> Direction | None:
 
 
 def move(state: State, me: int) -> Direction:
-    safe = safe_moves(state,me)
+    safe = safe_moves(state, me)
+    sure = sure_moves(state, me)
     firststep = first_step(state,state.snakes[me].head(),state.fruit)
-    if firststep in safe:
+    if firststep in sure:
+        return firststep
+    elif len(sure) > 0:
+        return sure[0]
+    elif firststep in safe:
         return firststep
     elif len(safe) > 0:
         return safe[0]
-    # Étape 7 : les directions de sure_moves d'abord, celles de safe_moves à défaut.
-    return state.snakes[me].direction
+    else:
+        return state.snakes[me].direction
