@@ -44,7 +44,15 @@ def neighbours(state: State, tile: Tile) -> list[tuple[Direction, Tile]]:
 
 def distances(state: State, start: Tile) -> dict[Tile, int]:
     """La distance de `start` à chaque case libre atteignable (parcours en largeur)."""
-    raise NotImplementedError("étape 5")
+    dist = {start: 0}
+    file = deque([start])
+    while file:
+        tile = file.popleft()
+        for voisine in neighbours(state,tile):
+            if voisine not in dist:
+                dist[voisine] = dist[tile] + 1
+                file.append(voisine)
+    return dist
 
 
 def first_step(state: State, start: Tile, goal: Tile) -> Direction | None:

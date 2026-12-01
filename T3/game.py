@@ -118,7 +118,7 @@ def step(state: State, moves: tuple[Direction, ...]) -> State:
         for i in range(N):
             if new_heads[i] == fruit:
                 new_snakes[i] = Snake(state.snakes[i].body + (new_heads[i],), directions[i])
-                fruit = place_fruit(state.seed, state.turn + 1, {tile for snake in state.snakes for tile in snake.body})
+                fruit = place_fruit(state.seed, state.turn + 1, tuple(tile for snake in state.snakes for tile in snake.body)+new_heads)
             elif not in_scope(new_heads[i]) or new_heads[i] in {tile for snake in state.snakes for tile in snake.body}:
                 new_snakes[i] = Snake(state.snakes[i].body, directions[i], alive=False)
             else:
