@@ -18,7 +18,11 @@ def safe_moves(state: State, me: int) -> list[Direction]:
     """
     safe = []
     for move in DIRECTIONS:
-        if not is_reverse(move,state.snakes[me].direction) and step(state,(move,state.snakes[1-me].direction)).snakes[me].alive:
+        if len(state.snakes) == 1:
+            moves = (move,)
+        else:
+            moves = (move,state.snakes[1-me].direction)
+        if not is_reverse(move,state.snakes[me].direction) and step(state,moves).snakes[me].alive:
             safe.append(move)
     return safe
 
@@ -48,7 +52,7 @@ def distances(state: State, start: Tile) -> dict[Tile, int]:
     file = deque([start])
     while file:
         tile = file.popleft()
-        for voisine in neighbours(state,tile):
+        for _,voisine in neighbours(state,tile):
             if voisine not in dist:
                 dist[voisine] = dist[tile] + 1
                 file.append(voisine)
@@ -57,14 +61,26 @@ def distances(state: State, start: Tile) -> dict[Tile, int]:
 
 def first_step(state: State, start: Tile, goal: Tile) -> Direction | None:
     """La première direction d'un plus court chemin de `start` à `goal`, ou None."""
-    raise NotImplementedError("étape 6")
+    firststeps = {nxt: d for d,nxt in neighbours(state,start)}
+    file = deque(list(firststeps.keys()))
+    while file:
+        tile = file.popleft()
+        for _,voisine in neighbours(state,tile):
+            if voisine not in firststeps:
+                firststeps[voisine] = firststeps[tile]
+                file.append(voisine)
+    if goal in firststeps:
+        return firststeps[goal]
+    else:
+        return None
 
 
 def move(state: State, me: int) -> Direction:
-    # Pour l'instant : tout droit. Étape 4 : une direction de safe_moves.
     safe = safe_moves(state,me)
-    if len(safe) == 0:
-        return state.snakes[me].direction
-    # Étape 6 : vers le fruit, par le plus court chemin.
+    firststep = first_step(state,state.snakes[me].head(),state.fruit)
+    if firststep in safe:
+        return firststep
+    elif len(safe) > 0:
+        return safe[0]
     # Étape 7 : les directions de sure_moves d'abord, celles de safe_moves à défaut.
-    return safe[0]
+    return state.snakes[me].direction
