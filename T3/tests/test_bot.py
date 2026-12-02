@@ -101,3 +101,17 @@ def test_sure_moves_marche_des_deux_cotes():
 def test_le_bot_bat_hasard():
     end = arena.play([bot, arena.load("hasard")], seed=1)
     assert winner(end) == 0
+
+# --- étape 8 : mes tests ----------------------------------------------------------
+
+def test_safe_moves_marche_avec_me_un(): #vérifie que safe_moves fonctionne quand me = 1
+    other = Snake(((5,5),(6,5),(7,5)),RIGHT)
+    me = Snake(((3,2),(3,1),(3,0)),UP)
+    state = State((other,me),(10,10))
+    assert sorted(bot.safe_moves(state, 1)) == [LEFT,RIGHT]
+
+def test_move_regarde_sure_avant_safe(): #vérifie que move cherche la direction dans sure_moves d'abord
+    other = Snake(((4,5),(5,5),(6,5)),RIGHT)
+    me = Snake(((4,7),(5,7),(6,7)),RIGHT)
+    state = State((me,other),(6,2))
+    assert bot.move(state,0) != UP
