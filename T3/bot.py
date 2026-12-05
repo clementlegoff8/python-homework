@@ -1,6 +1,8 @@
 """T3 – votre bot : il reçoit l'état de la partie, et répond une direction.
 
-Binôme : (vos deux noms ici)
+Binôme : Clément Le Goff (tout seul)
+
+Bonus :
 
 L'arène appelle move(state, me) à chaque tour ; `me` est l'indice de votre
 serpent dans state.snakes. Pas de pygame ici : l'arène joue sans fenêtre.
