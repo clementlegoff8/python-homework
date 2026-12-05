@@ -115,3 +115,10 @@ def test_move_regarde_sure_avant_safe(): #vérifie que move cherche la direction
     me = Snake(((4,7),(5,7),(6,7)),RIGHT)
     state = State((me,other),(6,2))
     assert bot.move(state,0) != UP
+
+# --- bonus 1 : pas de cul-de-sac ---------------------------------------------------
+
+def test_couloir_ferme(): #vérifie que le serpent ne rentre pas dans un cul-de-sac
+    me = Snake(((0,2),(0,1),(1,1),(2,1),(2,0)),UP)
+    state = State((me,),(0,0))
+    assert bot.move(state,0) != LEFT

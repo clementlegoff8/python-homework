@@ -95,15 +95,34 @@ def first_step(state: State, start: Tile, goal: Tile) -> Direction | None:
     else:
         return None
 
+def room(state: State, me: int, d: Direction) -> int:
+    """Le nombre de case que notre tête peut atteindre après le coup d, et 0 si le coup nous tue"""
+    if len(state.snakes) == 1:
+        moves = (d,)
+    else:
+        if me == 0:
+            moves = (d,state.snakes[1].direction)
+        if me == 1:
+            moves = (state.snakes[0].direction,d)
+    newstate = step(state,moves)
+    if not newstate.snakes[me].alive:
+        return 0
+    else:
+        return len(distances(newstate,newstate.snakes[me].head()))
+
 
 def move(state: State, me: int) -> Direction:
     safe = safe_moves(state, me)
     sure = sure_moves(state, me)
     firststep = first_step(state,state.snakes[me].head(),state.fruit)
-    if firststep in sure:
+    if firststep in sure and room(state,me,firststep) >= len(state.snakes[me].body):
         return firststep
     elif len(sure) > 0:
-        return sure[0]
+        m = sure[0]
+        for d in sure:
+            if room(state,me,d) > room(state,me,m):
+                m = d
+        return m
     elif firststep in safe:
         return firststep
     elif len(safe) > 0:
