@@ -1,3 +1,4 @@
+from arena import *
 from game import *
 
 
@@ -60,7 +61,7 @@ def duel_stat(name0: str, name1: str, seeds: range) -> None:
     print(f"{name1} : " + ", ".join(f"{n} {ncause}" for ncause,n in compte_causes_1.items()))
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="L'arène du tournoi de bots Snake.")
+    ap = argparse.ArgumentParser(description="Les stats du tournoi de bots Snake.")
     ap.add_argument("bots", nargs="+", help="un bot (solo) ou deux (duel)")
     ap.add_argument("-n", type=int, default=20, help="nombre de graines")
     args = ap.parse_args()
