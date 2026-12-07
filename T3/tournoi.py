@@ -36,7 +36,7 @@ def main():
     print(f"Classement (sur {2*len(seeds)} parties jouées entre chaque paire de bots) :")
     i = 0
     for pts,bot in classement:
-        i += 1
+        i += 1  # noqa: SIM113
         print(f"{i}. {bot} : {pts} points.")
 
 if __name__ == "__main__":
