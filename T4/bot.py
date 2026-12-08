@@ -92,7 +92,7 @@ def territory(state: State, me: int, d: Direction) -> int:
 
 def ranked(state: State, me: int, moves: list[Direction], score) -> list[Direction]:
     """Les coups, du meilleur au moins bon selon `score(state, me, d)` (plus grand = mieux)."""
-    raise NotImplementedError("étape 1")
+    return sorted(moves, key=lambda d: score(state,me,d), reverse=True)
 
 
 # --- étape 2 : deux scores ----------------------------------------------------------
