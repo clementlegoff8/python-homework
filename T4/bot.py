@@ -100,12 +100,14 @@ def ranked(state: State, me: int, moves: list[Direction], score) -> list[Directi
 
 def greedy(state: State, me: int, d: Direction) -> int:
     """Moins la distance au fruit après le coup `d` : plus on est près, plus c'est grand."""
-    raise NotImplementedError("étape 2")
+    dist = distances(after(state,me,d),after(state,me,d).snakes[me].head())
+    return -dist.get(state.fruit,-X*Y)
 
 
 def roomy(state: State, me: int, d: Direction) -> int:
     """Le nombre de cases que ma tête peut encore atteindre après le coup `d`."""
-    raise NotImplementedError("étape 2")
+    dist = distances(after(state,me,d),after(state,me,d).snakes[me].head())
+    return len(dist)
 
 
 # --- étape 3 : la fabrique ----------------------------------------------------------
