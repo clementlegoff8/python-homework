@@ -51,7 +51,13 @@ def sure_moves(state: State, me: int) -> list[Direction]:
             sure.append(d)
     return sure
 
+#State peut servir de clé car c'est une dataclass frozen avec des attributs immuables
+#donc State est hashable et peut servir de clé dans le dictionnaire cache.
+#Si Snake.body était une liste, qui n'est pas hashable, State ne serait plus hashable
+#non plus, et donc on aurait une erreur au moment de l'appel à distances, car
+#State ne peut plus servir de clé du dictionnaire cache.
 
+@cache
 def distances(state: State, start: Tile) -> dict[Tile, int]:
     """La distance de `start` à chaque case libre atteignable (parcours en largeur).
 
@@ -116,6 +122,7 @@ def roomy(state: State, me: int, d: Direction) -> int:
 def make_bot(score):
     """Un bot qui joue, parmi les coups sûrs, celui que `score` préfère."""
     def move(state,me):
+        distances.cache_clear()
         snake = state.snakes[me]
         safe = sure_moves(state, me)
         if not safe:
