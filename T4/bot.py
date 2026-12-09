@@ -5,15 +5,36 @@ Nom : Clément Le Goff
 Réglages essayés (étape 6) : pour chacun, ce que donnent
 uv run arena.py <bot> reference   et   uv run arena.py <bot> hasard
 
-| bot | contre reference | contre hasard |
-|-----|------------------|---------------|
-|     |                  |               |
+|    bot    | contre reference | contre hasard |  (nombre de victoires sur 20 parties)
+|-----------|------------------|---------------|
+| gourmand  |         7        |      15       |
+| spacieux  |         3        |       3       |
+|territorial|        17        |      15       |
+| melange1  |         9        |       9       |
+| melange2  |        10        |      14       |
+| melange3  |        10        |      18       |
+| melange4  |         7        |      15       |
+| melange5  |         7        |      15       |
+| melange6  |         7        |      15       |
+| melange7  |        16        |      14       | 
+| melange8  |        13        |      12       |
+| melange9  |         7        |      10       |
+| melange10 |        15        |      15       |
+| melange11 |        15        |      15       |
+| melange12 |        17        |      15       |
+| melange13 |        17        |      15       |
+| melange14 |         4        |       7       |
+| melange15 |         4        |       5       |
 
-Celui qui entre au tournoi, et pourquoi :
+Celui qui entre au tournoi, et pourquoi : territorial, car il a la plus grande somme de
+victoires contre reference et hasard (pareil que melange12 et melange13, qui correspondent
+à un mélange territorial + 0.1 * spacieux et territorial + 0.01 * spacieux, mais en faisant
+s'affronter territorial avec ces mélanges ça donne 20 matchs nuls, ce qui laisse supposer
+que la partie spacieux ne fait aucune différence)
 """
 
 from collections import deque
-from functools import cache  # noqa: F401  (pour l'étape 5)
+from functools import cache  #(pour l'étape 5)
 
 from game import DIRECTIONS, Direction, State, Tile, X, Y, in_scope, is_reverse, step
 
@@ -157,8 +178,20 @@ def mix(a, b, w: float):
 gourmand = make_bot(greedy)
 spacieux = make_bot(roomy)
 territorial = make_bot(territory)
-melange = make_bot(mix(greedy, territory, 0.1))
+melange1 = make_bot(mix(greedy, territory, 1))
+melange2 = make_bot(mix(greedy, territory, 0.1))
+melange3 = make_bot(mix(greedy, territory, 0.01))
+melange4 = make_bot(mix(greedy, roomy, 1))
+melange5 = make_bot(mix(greedy, roomy, 0.1))
+melange6 = make_bot(mix(greedy, roomy, 0.01))
+melange7 = make_bot(mix(roomy, territory, 1))
+melange8 = make_bot(mix(roomy, territory, 0.1))
+melange9 = make_bot(mix(roomy, territory, 0.01))
+melange10 = make_bot(mix(territory, greedy, 0.1))
+melange11 = make_bot(mix(territory, greedy, 0.01))
+melange12 = make_bot(mix(territory, roomy, 0.1))
+melange13 = make_bot(mix(territory, roomy, 0.01))
+melange14 = make_bot(mix(roomy, greedy, 0.1))
+melange15 = make_bot(mix(roomy, greedy, 0.01))
 
-def move(state: State, me: int) -> Direction:
-    """En attendant vos bots : tout droit. À l'étape 6, remplacez-la par `move = …`."""
-    return state.snakes[me].direction
+move = territorial
