@@ -101,7 +101,7 @@ def ranked(state: State, me: int, moves: list[Direction], score) -> list[Directi
 def greedy(state: State, me: int, d: Direction) -> int:
     """Moins la distance au fruit après le coup `d` : plus on est près, plus c'est grand."""
     dist = distances(after(state,me,d),after(state,me,d).snakes[me].head())
-    return -dist.get(state.fruit,-X*Y)
+    return -dist.get(state.fruit,X*Y)
 
 
 def roomy(state: State, me: int, d: Direction) -> int:
@@ -115,7 +115,16 @@ def roomy(state: State, me: int, d: Direction) -> int:
 
 def make_bot(score):
     """Un bot qui joue, parmi les coups sûrs, celui que `score` préfère."""
-    raise NotImplementedError("étape 3")
+    def move(state,me):
+        snake = state.snakes[me]
+        safe = sure_moves(state, me)
+        if not safe:
+            safe = safe_moves(state, me)
+        if not safe:
+            return snake.direction
+        return ranked(state,me,safe,score)[0]
+
+    return move
 
 
 # --- étape 4 : mélanger deux scores ----------------------------------------------------
@@ -129,6 +138,9 @@ def mix(a, b, w: float):
 # --- les bots -------------------------------------------------------------------------
 # Étape 3 : fabriquez vos bots ici, un par ligne (gourmand = make_bot(greedy)…).
 
+gourmand = make_bot(greedy)
+spacieux = make_bot(roomy)
+territorial = make_bot(territory)
 
 def move(state: State, me: int) -> Direction:
     """En attendant vos bots : tout droit. À l'étape 6, remplacez-la par `move = …`."""
