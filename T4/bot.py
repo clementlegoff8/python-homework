@@ -132,8 +132,17 @@ def make_bot(score):
 
 def mix(a, b, w: float):
     """Le score a + w × b."""
-    raise NotImplementedError("étape 4")
+    def new_score(state,me,d):
+        return a(state,me,d) + w * b(state,me,d)
+    return new_score
 
+#La version avec lambda ne marche pas car le w dans le lambda est cherché uniquement
+#quand on a besoin de lui, pas au moment où les bots sont créés. Or on a besoin de lui
+#quand les bots jouent, et à ce moment la boucle est finie et w = 1. Donc w = 1 pour
+#les trois bots et ils jouent pareil.
+
+#La version avec mix n'a pas ce souci car le w est cherché au moment de la création
+#des bots, car c'est un argument de la fonction mix qui est appelée.
 
 # --- les bots -------------------------------------------------------------------------
 # Étape 3 : fabriquez vos bots ici, un par ligne (gourmand = make_bot(greedy)…).
@@ -141,6 +150,7 @@ def mix(a, b, w: float):
 gourmand = make_bot(greedy)
 spacieux = make_bot(roomy)
 territorial = make_bot(territory)
+melange = make_bot(mix(greedy, territory, 0.1))
 
 def move(state: State, me: int) -> Direction:
     """En attendant vos bots : tout droit. À l'étape 6, remplacez-la par `move = …`."""
