@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from math import isclose
 
 from micrograd.engine import Value
 
@@ -43,7 +44,7 @@ class Neurone:
         self.b = b
         self.c = c
     
-    def __call__(self, x:float, y:float) -> Value:
+    def __call__(self, x:float | Value, y:float | Value) -> Value:
         return self.a * x + self.b * y + self.c
 
     def parametres(self):
@@ -67,3 +68,18 @@ resultat.backward()
 # Si c augmente de 1, le score de 1
 # Pourquoi cette variation ne dépend-elle ni de x ni de y ? Car c n'est multiplié ni par x ni par y
 
+# Q3 – Signaux pour (0, 1) avant apprentissage (étape 5.1)
+# Gauche | score = 0.6 * 0 - 0.6 * 1 - 0.1 = -0.7 | après ReLU = 0
+# Droite | score = -0.6 * 0 + 0.6 * 1 - 0.1 = 0.5 | après ReLU = 0.5
+
+gauche = Neurone(Value(0.6),Value(-0.6),Value(-0.1))
+droite = Neurone(Value(-0.6),Value(0.6),Value(-0.1))
+sortie = Neurone(Value(0.5),Value(0.5),Value(0.1))
+
+def reseau(x,y):
+    return sortie(gauche(x,y).relu(),droite(x,y).relu())
+
+assert isclose(reseau(0, 0).data, 0.10)
+assert isclose(reseau(0, 1).data, 0.35)
+assert isclose(reseau(1, 0).data, 0.35)
+assert isclose(reseau(1, 1).data, 0.10)
