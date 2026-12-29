@@ -83,3 +83,55 @@ assert isclose(reseau(0, 0).data, 0.10)
 assert isclose(reseau(0, 1).data, 0.35)
 assert isclose(reseau(1, 0).data, 0.35)
 assert isclose(reseau(1, 1).data, 0.10)
+
+exemples = [(0,0,0),(0,1,1),(1,0,1),(1,1,0)]
+
+def perte():
+    d = 0
+    for x,y,c in exemples:
+        d += (reseau(x,y)-c)**2
+    return d
+
+assert isclose(perte().data, 0.865)
+
+prt = perte()
+prt.backward()
+#print(sortie.c.data, sortie.c.grad)
+
+parametres = []
+for i in range(3):
+    parametres.append(gauche.parametres()[i])
+for i in range(3):
+    parametres.append(droite.parametres()[i])
+for i in range(3):
+    parametres.append(sortie.parametres()[i])
+assert len(parametres) == 9
+
+def entraine(tours, pas):
+    for _ in range(tours):
+        for p in parametres:
+            p.grad = 0
+        loss = perte()
+        loss.backward()
+        for p in parametres:
+            p.data = p.data - pas * p.grad
+
+entraine(100,0)
+#print(perte().data)
+entraine(1,0.05)
+assert isclose(sortie.c.data, 0.21)
+entraine(99,0.05)
+#print(perte().data)
+
+# Q4 – Pertes après 100 tours (étape 6.4)
+# Pas de 0    | perte = 0,865
+# Pas de 0,05 | perte = 0,00000815
+# Effet du pas nul sur les paramètres et la perte : aucun, car quand pas = 0 le .data des paramètres est conservé, et donc la perte reste la même
+
+new_predictions = []
+for x,y,_ in exemples:
+    if reseau(x,y).data < 0.5:
+        new_predictions.append(0)
+    else:
+        new_predictions.append(1)
+assert new_predictions == [0,1,1,0]
